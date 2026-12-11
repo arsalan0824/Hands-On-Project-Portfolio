@@ -77,7 +77,7 @@ h1{font-size:clamp(38px,5.4vw,64px);line-height:1.05;margin:0 0 26px;font-weight
 .badge{display:inline-block;padding:3px 10px;border-radius:6px;background:#00629b;color:#fff;font-weight:700;letter-spacing:.1em;font-size:14px}
 .badge.ex{background:#8c1c13;text-transform:none;letter-spacing:.04em}
 .status{display:inline-block;padding:2px 10px;border:1px solid currentColor;border-radius:999px;font-size:13px;letter-spacing:.08em;color:var(--ink)}
-.ptitle{display:block;font-size:clamp(21px,2.2vw,28px);line-height:1.22;font-weight:700;text-align:left}
+.ptitle{text-decoration:none;display:block;font-size:clamp(21px,2.2vw,28px);line-height:1.22;font-weight:700;text-align:left}
 .pview{padding:12px 28px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:17px;letter-spacing:.03em;transition:transform .2s,background-color .2s}
 .paper:hover .pview{transform:scale(1.06);background:#000}
 
@@ -197,7 +197,7 @@ h1{font-size:clamp(38px,5.4vw,64px);line-height:1.05;margin:0 0 26px;font-weight
 <div id="pv" hidden role="dialog" aria-modal="true" aria-label="Paper viewer">
   <div class="bar2">
     <div class="t" id="pvTitle"></div>
-    <div class="ctl"><a class="btn" id="pvOpen" target="_blank" rel="noopener">Open in new tab</a><button class="btn" id="pvClose">Close</button></div>
+    <div class="ctl"><button class="btn" id="pvCopy">Copy link</button><a class="btn" id="pvOpen" target="_blank" rel="noopener">Open in new tab</a><button class="btn" id="pvClose">Close</button></div>
   </div>
   <iframe id="pvFrame" title="Paper"></iframe>
 </div>
@@ -237,11 +237,11 @@ const PAGES = {
   ]}
 };
 const PAPERS=[
-  {status:'In Progress',org:'UCSC SIP',title:'Targeted Training and Sampling Techniques for Promoting Robustness of Autonomous Agents',pdf:'scenic'},
-  {badge:'IEEE',status:'Pending Review',org:'Opinion Essay',title:'PHOENIX High CASTLE: Pushing Optical Limits and What Physics-Bound Aerospace Sensing Means for Next-Gen Engineers',pdf:'ieee'},
-  {status:'In Progress',org:'AP Research',title:'Pairing Spatial Variables with Resident Acceptance to Optimize Zipline Drone Station Location in ZIP Code 78753',pdf:'ap'},
-  {badge:'engrXiv',ex:1,org:'MIT BWSI',title:'RemGlove: A Three-Degree-of-Freedom E-Textile Robotic Hand with Computer-Vision-Guided Control and Vibrotactile Haptic Feedback',pdf:'remglove'},
-  {badge:'engrXiv',ex:1,org:'Science fair',title:'Saving Lives with Machine Learning in Aeronautics: Real-Time Noise Visualization and Feedback Optimization for Safer, More Efficient Wing Morphing Designs',pdf:'wing'}
+  {status:'In Progress',org:'UCSC SIP',title:'Targeted Training and Sampling Techniques for Promoting Robustness of Autonomous Agents',pdf:'scenic',slug:'ucsc-sip-scenic'},
+  {badge:'IEEE',status:'Pending Review',org:'Opinion Essay',title:'PHOENIX High CASTLE: Pushing Optical Limits and What Physics-Bound Aerospace Sensing Means for Next-Gen Engineers',pdf:'ieee',slug:'phoenix-high-castle'},
+  {status:'In Progress',org:'AP Research',title:'Pairing Spatial Variables with Resident Acceptance to Optimize Zipline Drone Station Location in ZIP Code 78753',pdf:'ap',slug:'ap-research-zipline'},
+  {badge:'engrXiv',ex:1,org:'MIT BWSI',title:'RemGlove: A Three-Degree-of-Freedom E-Textile Robotic Hand with Computer-Vision-Guided Control and Vibrotactile Haptic Feedback',pdf:'remglove',slug:'bwsi-remglove'},
+  {badge:'engrXiv',ex:1,org:'Science fair',title:'Saving Lives with Machine Learning in Aeronautics: Real-Time Noise Visualization and Feedback Optimization for Safer, More Efficient Wing Morphing Designs',pdf:'wing',slug:'wing-morphing'}
 ];
 
 const AWARDS=[
@@ -299,8 +299,8 @@ function buildPages(){
   const pl=document.querySelector('#papers [data-list]');
   PAPERS.forEach(pp=>{
     const a=document.createElement('article'); a.className='paper';
-    a.innerHTML=`<div><p class="org">${pp.badge?`<span class="badge${pp.ex?' ex':''}">${esc(pp.badge)}</span>`:''}${pp.status?`<span class="status">${esc(pp.status)}</span>`:''}${esc(pp.org)}</p><button class="ptitle">${esc(pp.title)}</button></div><button class="pview" aria-label="View paper: ${esc(pp.title)}">View</button>`;
-    a.addEventListener('click',()=>openPV(pp));
+    a.innerHTML=`<div><p class="org">${pp.badge?`<span class="badge${pp.ex?' ex':''}">${esc(pp.badge)}</span>`:''}${pp.status?`<span class="status">${esc(pp.status)}</span>`:''}${esc(pp.org)}</p><a class="ptitle" href="#paper-${pp.slug}">${esc(pp.title)}</a></div><button class="pview" aria-label="View paper: ${esc(pp.title)}">View</button>`;
+    a.addEventListener('click',e=>{ e.preventDefault(); openPV(pp); });
     pl.appendChild(a);
   });
   const al=document.querySelector('#awards [data-list]');
@@ -366,31 +366,47 @@ function pdfUrl(k){
   if(!pvUrls[k]){ const bin=atob(PDF[k]), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); pvUrls[k]=URL.createObjectURL(new Blob([u],{type:'application/pdf'})); }
   return pvUrls[k];
 }
-function openPV(pp){
+function openPV(pp,fromHash){
+  const hh='#paper-'+pp.slug;
+  if(location.hash!==hh){ try{ if(fromHash) history.replaceState(null,'',hh); else history.pushState(null,'',hh); }catch(e){} }
   const u=pdfUrl(pp.pdf);
   document.getElementById('pvTitle').textContent=(pp.badge?pp.badge+' ':'')+pp.title;
   document.getElementById('pvOpen').href=u;
   pvFrame.src=u+'#view=FitH'; pv.hidden=false; document.body.style.overflow='hidden';
   document.getElementById('pvClose').focus();
 }
-function closePV(){ pv.hidden=true; pvFrame.src='about:blank'; document.body.style.overflow=''; }
-document.getElementById('pvClose').onclick=closePV;
+function closePV(silent){ pv.hidden=true; pvFrame.src='about:blank'; document.body.style.overflow=''; if(silent!==true&&location.hash.indexOf('#paper-')===0){ try{ history.replaceState(null,'','#papers'); }catch(e){} } }
+document.getElementById('pvClose').onclick=()=>closePV();
+const pvCopy=document.getElementById('pvCopy');
+pvCopy.onclick=()=>{
+  const done=()=>{ pvCopy.textContent='Link copied'; setTimeout(()=>{ pvCopy.textContent='Copy link'; },1600); };
+  try{ navigator.clipboard.writeText(location.href).then(done,()=>{}); }catch(e){}
+};
 document.addEventListener('keydown',e=>{ if(!pv.hidden&&e.key==='Escape') closePV(); });
 
 const TABS=[['physical','Physical Builds'],['papers','Research Papers'],['digital','Digital Projects'],['awards','Awards']];
 const tabsEl=document.getElementById('tabs');
 tabsEl.innerHTML=TABS.map(([k,l])=>`<button data-go="${k}">${l}</button>`).join('');
-function showPage(key){
+function showPage(key,keepHash){
   document.body.dataset.page=key;
   TABS.forEach(([k])=>{ document.getElementById(k).hidden=k!==key; });
   tabsEl.querySelectorAll('button').forEach(b=>{ if(b.dataset.go===key) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
   scrollTo(0,0);
-  try{ history.replaceState(null,'','#'+key); }catch(e){}
+  if(!keepHash){ try{ history.replaceState(null,'','#'+key); }catch(e){} }
 }
 tabsEl.addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) showPage(b.dataset.go); });
-addEventListener('hashchange',()=>{ const h=location.hash.slice(1); if(TABS.some(t=>t[0]===h)) showPage(h); });
+function route(h){
+  if(h.indexOf('paper-')===0){
+    const pp=PAPERS.find(p=>'paper-'+p.slug===h);
+    if(pp){ showPage('papers',true); openPV(pp,true); return; }
+  }
+  if(!pv.hidden) closePV(true);
+  if(TABS.some(t=>t[0]===h)) showPage(h);
+}
+addEventListener('hashchange',()=>route(location.hash.slice(1)));
 const startHash=location.hash.slice(1);
 showPage(TABS.some(t=>t[0]===startHash)?startHash:'physical');
+if(startHash.indexOf('paper-')===0) route(startHash);
 
 const BGM=new Audio(); BGM.loop=true; BGM.volume=.3; BGM.preload='auto';
 const M={on:true,started:false};
