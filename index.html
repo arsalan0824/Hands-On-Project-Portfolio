@@ -132,6 +132,11 @@ h1{font-size:clamp(38px,5.4vw,64px);line-height:1.05;margin:0 0 26px;font-weight
 .award p{margin:0 0 10px;max-width:78ch}
 .award p:last-child{margin-bottom:0}
 .stat{padding:8px 18px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:17px;font-weight:700;letter-spacing:.03em;white-space:nowrap}
+.pwrap{position:relative}
+.plink{position:absolute;top:12px;right:14px;z-index:2;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-size:14px;transition:background-color .2s,color .2s}
+.plink:hover,.plink:focus-visible{background:var(--ink);color:var(--bg)}
+.pwrap .proj{transition:transform .3s,border-color .3s,box-shadow .3s}
+.pwrap.hl .proj{border-color:var(--ink);box-shadow:0 0 0 3px var(--ink)}
 .vbtn{text-decoration:none;display:inline-flex;align-items:center;gap:8px;margin:14px 0 0;padding:10px 20px;border-radius:999px;border:1px solid var(--ink);background:var(--bg);font-size:16px;transition:background-color .2s,color .2s}
 .vbtn svg{width:14px;height:14px;fill:currentColor}
 .vbtn:hover,.vbtn:focus-visible{background:var(--ink);color:var(--bg)}
@@ -147,6 +152,7 @@ h1{font-size:clamp(38px,5.4vw,64px);line-height:1.05;margin:0 0 26px;font-weight
   .stage{min-height:0}
   .stage{--dx:36px;--rot:9deg}
   .paper,.proj{grid-template-columns:1fr;gap:18px;padding:22px 20px 22px 24px}
+  .pwrap .proj{padding-top:48px}
   .award{grid-template-columns:1fr;gap:14px;padding:22px 20px}
   .stat{justify-self:start}
   .pview,.go{justify-self:start}
@@ -206,6 +212,7 @@ h1{font-size:clamp(38px,5.4vw,64px);line-height:1.05;margin:0 0 26px;font-weight
   <div class="bar2">
     <div class="t" id="lbTitle"></div>
     <div class="ctl">
+      <button class="btn" id="lbCopy">Copy link</button>
       <button class="btn" id="lbPrev">Prev</button>
       <button class="btn" id="lbNext">Next</button>
       <button class="btn" id="lbClose">Close</button></div>
@@ -228,12 +235,12 @@ const WING = 'Machine Learning in Aeronautics: Python-Based NOISE Visualization 
 const UW = 'Using Machine Learning to Create a Reliable Underwater Network Without Wires or Sonar';
 const PAGES = {
   physical:{label:'Physical Builds',color:'#389bc2',items:[
-    {org:'Hill Country Aeromodelers',date:'Nov 2024',title:'Hill Country Aeromodelers',imgs:[['aero1','Orange and white model aircraft on a metal stand'],['aero2','Balsa wing with open ribs and a servo'],['aero3','Radio receiver wired inside a wooden fuselage'],['aero4','Balsa tail section lying on carpet']]},
-    {org:'Science fair',date:'Jan 2025',title:WING,preview:['wing1','wing2','wing3','wing4','wing5'],imgs:[['wing4','Full science fair board for the morphing wing project'],['wing5','Extra slide with the real time Python visualization, feedback loop flowchart and pseudocode'],['wing1','The inspiration for this project: a morphing wing section with a rib lattice and an orange leading edge'],['wing2','Cardboard test aircraft with a propeller and a wired fuselage'],['wing3','Servo linkage built from craft sticks']]},
-    {org:'Science fair',date:'Feb 2026',title:PILOT,video:'cdmW3DAsbjY',preview:['pilot1','pilot3','pilot4','pilot5'],imgs:[['pilot4','Full science fair board for the pilot and control tower communication project'],['pilot5','Extra slide with the noise removal flowchart, filter equations and word error rate formula'],['pilot1','Writing the audio processing code at the desk while a waveform plots on the monitor'],['pilot3','Microphone and op-amp filter circuit on a breadboard wired to an Arduino Mega']]},
-    {org:'City of Austin',date:'Jul 2026',title:'City of Austin Watershed Protection Department',imgs:[['ws1','Excavated trench in a street next to a backhoe'],['ws2','High visibility shirt, hard hat and ID badge']]},
-    {org:'MIT BWSI',date:'Aug 2026',title:HAND,preview:['hand1','hand2','hand3','hand4','hand5'],imgs:[['hand4','Project overview slide covering the problem, solution and touch feedback'],['hand5','Technical information slide with the circuit diagram and bill of materials'],['hand6','Build process slide from stitching the glove to sewing the e-circuit'],['hand1','Gloved hand covered in sensors in front of a laptop running camera tracking'],['hand2','Black servo driven robotic hand lying beside the pink sensor glove'],['hand3','Lit beaver sign on a yellow wall']]},
-    {org:'Science fair',date:'Nov 2026',title:UW,preview:['uw1','uw2','uw3','uw4'],imgs:[['uw5','Underwater communication without surfacing: the problem today and the node based solution'],['uw2','Labeled diagram of the underwater sphere'],['uw14','Swarm odometry and ultrasonic mapping architecture flowcharts'],['uw13','Ultrasonic exploration, 3D mapping and swarm arrangement around a coral reef'],['uw11','Machine learning navigation aligning a sphere using magnetic flux density'],['uw12','Robot learning progress over time and the 3D swarm environment in MATLAB'],['uw1','Austin skyline reflected in the lake'],['uw3','Clear sphere with an ultrasonic sensor and copper coil'],['uw4','Clear sphere with a solar panel and motor driver'],['uw6','Data analysis table with accuracy by coil shape and spacing'],['uw8','Cylindrical coil packet accuracy across frequency and spacing'],['uw9','Flat disc coil packet accuracy across frequency and spacing'],['uw10','Spherical coil packet accuracy across frequency and spacing'],['uw7','3D surface plots of packet accuracy against frequency and spacing for each coil shape']]}
+    {slug:'hill-country-aeromodelers',org:'Hill Country Aeromodelers',date:'Nov 2024',title:'Hill Country Aeromodelers',imgs:[['aero1','Orange and white model aircraft on a metal stand'],['aero2','Balsa wing with open ribs and a servo'],['aero3','Radio receiver wired inside a wooden fuselage'],['aero4','Balsa tail section lying on carpet']]},
+    {slug:'wing-morphing',org:'Science fair',date:'Jan 2025',title:WING,preview:['wing1','wing2','wing3','wing4','wing5'],imgs:[['wing4','Full science fair board for the morphing wing project'],['wing5','Extra slide with the real time Python visualization, feedback loop flowchart and pseudocode'],['wing1','The inspiration for this project: a morphing wing section with a rib lattice and an orange leading edge'],['wing2','Cardboard test aircraft with a propeller and a wired fuselage'],['wing3','Servo linkage built from craft sticks']]},
+    {slug:'pilot-communication',org:'Science fair',date:'Feb 2026',title:PILOT,video:'cdmW3DAsbjY',preview:['pilot1','pilot3','pilot4','pilot5'],imgs:[['pilot4','Full science fair board for the pilot and control tower communication project'],['pilot5','Extra slide with the noise removal flowchart, filter equations and word error rate formula'],['pilot1','Writing the audio processing code at the desk while a waveform plots on the monitor'],['pilot3','Microphone and op-amp filter circuit on a breadboard wired to an Arduino Mega']]},
+    {slug:'watershed-protection',org:'City of Austin',date:'Jul 2026',title:'City of Austin Watershed Protection Department',imgs:[['ws1','Excavated trench in a street next to a backhoe'],['ws2','High visibility shirt, hard hat and ID badge']]},
+    {slug:'bwsi-remglove',org:'MIT BWSI',date:'Aug 2026',title:HAND,preview:['hand1','hand2','hand3','hand4','hand5'],imgs:[['hand4','Project overview slide covering the problem, solution and touch feedback'],['hand5','Technical information slide with the circuit diagram and bill of materials'],['hand6','Build process slide from stitching the glove to sewing the e-circuit'],['hand1','Gloved hand covered in sensors in front of a laptop running camera tracking'],['hand2','Black servo driven robotic hand lying beside the pink sensor glove'],['hand3','Lit beaver sign on a yellow wall']]},
+    {slug:'underwater-network',org:'Science fair',date:'Nov 2026',title:UW,preview:['uw1','uw2','uw3','uw4'],imgs:[['uw5','Underwater communication without surfacing: the problem today and the node based solution'],['uw2','Labeled diagram of the underwater sphere'],['uw14','Swarm odometry and ultrasonic mapping architecture flowcharts'],['uw13','Ultrasonic exploration, 3D mapping and swarm arrangement around a coral reef'],['uw11','Machine learning navigation aligning a sphere using magnetic flux density'],['uw12','Robot learning progress over time and the 3D swarm environment in MATLAB'],['uw1','Austin skyline reflected in the lake'],['uw3','Clear sphere with an ultrasonic sensor and copper coil'],['uw4','Clear sphere with a solar panel and motor driver'],['uw6','Data analysis table with accuracy by coil shape and spacing'],['uw8','Cylindrical coil packet accuracy across frequency and spacing'],['uw9','Flat disc coil packet accuracy across frequency and spacing'],['uw10','Spherical coil packet accuracy across frequency and spacing'],['uw7','3D surface plots of packet accuracy against frequency and spacing for each coil shape']]}
   ]}
 };
 const PAPERS=[
@@ -267,16 +274,17 @@ const AWARDS=[
 ];
 const LC={'Python':'#3572A5','Scenic':'#fdc700','Jupyter Notebook':'#DA5B0B','C++':'#f34b7d','MATLAB':'#e16737','HTML':'#e34c26','TeX':'#3D6117'};
 const DIGITAL=[
-  {org:'UCSC SIP',title:'Targeted Training and Sampling Techniques for Promoting Robustness of Autonomous Agents',url:'https://github.com/arsalan0824/Scenic',langs:['Python','Scenic','Jupyter Notebook']},
-  {org:'MIT BWSI',title:HAND,url:'https://github.com/arsalan0824/MITBWSI',langs:['C++','Python','MATLAB']},
-  {org:'Science fair',title:WING,url:'https://github.com/arsalan0824/WingMorph/tree/main',langs:['Python','HTML','C++']},
-  {org:'Science fair',title:UW,url:'https://github.com/arsalan0824/Underwater-Communication-',tag:'Flowchart',langs:['TeX']}
+  {slug:'ucsc-sip-scenic',org:'UCSC SIP',title:'Targeted Training and Sampling Techniques for Promoting Robustness of Autonomous Agents',url:'https://github.com/arsalan0824/Scenic',langs:['Python','Scenic','Jupyter Notebook']},
+  {slug:'bwsi-remglove',org:'MIT BWSI',title:HAND,url:'https://github.com/arsalan0824/MITBWSI',langs:['C++','Python','MATLAB']},
+  {slug:'wing-morphing',org:'Science fair',title:WING,url:'https://github.com/arsalan0824/WingMorph/tree/main',langs:['Python','HTML','C++']},
+  {slug:'underwater-network',org:'Science fair',title:UW,url:'https://github.com/arsalan0824/Underwater-Communication-',tag:'Flowchart',langs:['TeX']}
 ];
 
 const snd = new Audio(SND); snd.preload='auto';
 function click(){ try{ const a=snd.cloneNode(); a.volume=.27; a.play().catch(()=>{}); }catch(e){} }
 document.addEventListener('click',e=>{ if(e.target.closest('button,a')) click(); },true);
 
+function copyText(t,b){ const o=b.textContent; const done=()=>{ b.textContent='Link copied'; setTimeout(()=>{ b.textContent=o; },1600); }; try{ navigator.clipboard.writeText(t).then(done,()=>{}); }catch(e){} }
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 PAGES.physical.items.reverse();
 function buildPages(){
@@ -317,14 +325,17 @@ function buildPages(){
     const a=document.createElement('a'); a.className='proj'; a.href=d.url; a.target='_blank'; a.rel='noopener noreferrer';
     const chips=(d.tag?`<li class="tag">${esc(d.tag)}</li>`:'')+d.langs.map(l=>`<li><i style="background:${LC[l]||'#888'}"></i>${esc(l)}</li>`).join('');
     a.innerHTML=`<div><p class="org">${esc(d.org)}</p><h2>${esc(d.title)}</h2><ul class="langs" aria-label="Languages">${chips}</ul></div><span class="go">GitHub <svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></span>`;
-    dl.appendChild(a);
+    const w=document.createElement('div'); w.className='pwrap'; w.id='project-'+d.slug;
+    const cp=document.createElement('button'); cp.className='plink'; cp.textContent='Copy link'; cp.setAttribute('aria-label','Copy link to '+d.title);
+    cp.onclick=()=>copyText(new URL('#project-'+d.slug,location.href).href,cp);
+    w.appendChild(a); w.appendChild(cp); dl.appendChild(w);
   });
 }
 buildPages();
 
 const lb=document.getElementById('lb'), lbImg=document.getElementById('lbImg'), lbBody=document.getElementById('lbBody');
 let L={it:null,i:0,zoom:false,P:null};
-function openLB(it,P,i,zoomable){ L={it,P,i,zoom:false,zoomable}; lb.style.setProperty('--lbc',P.color); lb.hidden=false; document.body.style.overflow='hidden'; renderLB(); document.getElementById('lbClose').focus(); }
+function openLB(it,P,i,zoomable,fromHash){ const hh='#build-'+it.slug; if(location.hash!==hh){ try{ if(fromHash) history.replaceState(null,'',hh); else history.pushState(null,'',hh); }catch(e){} } L={it,P,i,zoom:false,zoomable}; lb.style.setProperty('--lbc',P.color); lb.hidden=false; document.body.style.overflow='hidden'; renderLB(); document.getElementById('lbClose').focus(); }
 function renderLB(){
   const [k,alt]=L.it.imgs[L.i];
   lbImg.src=IMG[k]; lbImg.alt=alt; lbBody.classList.remove('zoom'); L.zoom=false; lbBody.scrollTo(0,0);
@@ -346,12 +357,14 @@ async function stepLB(d){
   const a=lbImg.animate([{clipPath:dir>0?'inset(100% 0 0 0)':'inset(0 0 100% 0)',transform:`translateY(${dir*vh*.3}px)`},{clipPath:'inset(0 0 0 0)',transform:'translateY(0)'}],opt);
   const done=()=>{old.remove();animating=false;}; a.onfinish=done; a.oncancel=done;
 }
-function closeLB(){ lb.hidden=true; document.body.style.overflow=''; }
+function closeLB(silent){ lb.hidden=true; document.body.style.overflow=''; if(silent!==true&&location.hash.indexOf('#build-')===0){ try{ history.replaceState(null,'','#physical'); }catch(e){} } }
 document.getElementById('lbPrev').onclick=()=>stepLB(-1);
 document.getElementById('lbL').onclick=()=>stepLB(-1);
 document.getElementById('lbR').onclick=()=>stepLB(1);
 document.getElementById('lbNext').onclick=()=>stepLB(1);
-document.getElementById('lbClose').onclick=closeLB;
+document.getElementById('lbClose').onclick=()=>closeLB();
+const lbCopy=document.getElementById('lbCopy');
+lbCopy.onclick=()=>copyText(location.href,lbCopy);
 lbImg.addEventListener('click',()=>{ if(!L.zoomable) return; L.zoom=!L.zoom; lbBody.classList.toggle('zoom',L.zoom); click(); });
 lb.addEventListener('click',e=>{ if(e.target===lb||e.target===lbBody) closeLB(); });
 document.addEventListener('keydown',e=>{
@@ -398,15 +411,32 @@ tabsEl.addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) s
 function route(h){
   if(h.indexOf('paper-')===0){
     const pp=PAPERS.find(p=>'paper-'+p.slug===h);
-    if(pp){ showPage('papers',true); openPV(pp,true); return; }
+    if(pp){ if(!lb.hidden) closeLB(true); showPage('papers',true); openPV(pp,true); return; }
+  }
+  if(h.indexOf('build-')===0){
+    const it=PAGES.physical.items.find(x=>'build-'+x.slug===h);
+    if(it){ if(!pv.hidden) closePV(true); showPage('physical',true); openLB(it,PAGES.physical,0,false,true); return; }
+  }
+  if(h.indexOf('project-')===0){
+    const d=DIGITAL.find(x=>'project-'+x.slug===h), el=document.getElementById(h);
+    if(d&&el){
+      if(!pv.hidden) closePV(true);
+      if(!lb.hidden) closeLB(true);
+      showPage('digital',true);
+      if(location.hash!=='#'+h){ try{ history.replaceState(null,'','#'+h); }catch(e){} }
+      el.scrollIntoView({block:'center'});
+      el.classList.add('hl'); setTimeout(()=>el.classList.remove('hl'),2200);
+      return;
+    }
   }
   if(!pv.hidden) closePV(true);
-  if(TABS.some(t=>t[0]===h)) showPage(h);
+  if(!lb.hidden) closeLB(true);
+  if(TABS.some(t=>t[0]===h)&&document.body.dataset.page!==h) showPage(h);
 }
 addEventListener('hashchange',()=>route(location.hash.slice(1)));
 const startHash=location.hash.slice(1);
 showPage(TABS.some(t=>t[0]===startHash)?startHash:'physical');
-if(startHash.indexOf('paper-')===0) route(startHash);
+if(startHash.indexOf('paper-')===0||startHash.indexOf('build-')===0||startHash.indexOf('project-')===0) route(startHash);
 
 const BGM=new Audio(); BGM.loop=true; BGM.volume=.3; BGM.preload='auto';
 const M={on:true,started:false};
